@@ -152,13 +152,14 @@ footer{color:var(--muted);font-size:.85rem;padding:36px 0 calc(28px + env(safe-a
    + Screenshots unter screenshots/<id>-1.webp, -2.webp … (Anzahl in "shots").
    web: Adresse der Web-App · apk: Dateiname im neuesten GitHub-Release von "repo"
    („*“ für wechselnde Namen, z. B. timer-*.apk) · android: kleinste Android-Version
-   · fdroid: App liegt im eigenen F-Droid-Repo (Updates darüber statt aus der App).
+   · fdroid: App liegt im eigenen F-Droid-Repo (Updates darüber statt aus der App)
+   · update: eigener Hinweis zu Updates, wenn die App sie nicht selbst meldet.
    ------------------------------------------------------------------ */
 const PAGES = 'https://mohnstollen.github.io/';
 const GH = 'https://github.com/mohnstollen/';
 const APPS = [
   { id: 'wetter', name: 'Wetter', sub: 'DWD-Wetter mit Regenradar, Schneekarte und Warnungen', cat: 'Wetter',
-    repo: 'regenradar', web: PAGES + 'regenradar/wetter/', apk: 'wetter.apk', android: '7.0', shots: 2, colors: ['#0b5cab', '#3d94e6'],
+    repo: 'regenradar', web: PAGES + 'regenradar/wetter/', apk: 'wetter.apk', android: '7.0', shots: 4, colors: ['#0b5cab', '#3d94e6'],
     text: ['Das Wetter direkt von der Quelle: Messwerte der nächsten DWD-Station, amtliche Warnungen und eine Regenvorhersage auf fünf Minuten genau – ohne Werbung und ohne Konto.',
       'Das Vorhersagediagramm reicht per Schieberegler von 6 Stunden bis 15 Tage und wählt dafür automatisch das feinste Modell: ICON-D2, ICON-EU, MOSMIX oder ECMWF. Auch im Ausland und an Orten ohne Messstation gibt es Werte und amtliche Warnungen.'],
     features: ['Regen in den nächsten 2 Stunden aus dem DWD-Radar', 'Vorhersage von 6 Stunden bis 15 Tage, Modell automatisch oder fest gewählt',
@@ -175,8 +176,18 @@ const APPS = [
       'Benachrichtigung mit Live-Countdown, auch auf dem Sperrbildschirm', 'Pomodoro mit einstellbaren Runden und Pausen, Tagesstatistik',
       'Homescreen-Widget mit laufenden Timern und Presets zum Starten', 'Material You und dunkles Design nach Systemeinstellung'],
   },
+  { id: 'beer', name: 'Beer Tracker', sub: 'Bier-Tastings, Kästen und Vorrat im Blick', cat: 'Alltag',
+    repo: 'beer', web: PAGES + 'beer/', apk: 'beer-tracker.apk', android: '7.0', shots: 4, colors: ['#8a4f00', '#c98a1e'],
+    update: 'Updates: neue APK einfach über die installierte App installieren, die Daten bleiben erhalten.',
+    text: ['Ein Bier-Tagebuch für die Hosentasche: Tastings mit Sternen, Geschmacksnotizen, Foto und Ort festhalten – und beim Kasten zu Hause mit einem Tipp auf „+1 getrunken“ mitzählen, was noch da ist.',
+      'Die App erinnert, wenn eine Sorte fast leer ist oder das Mindesthaltbarkeitsdatum näher rückt, und legt den Nachkauf mit Preis und Händler vom letzten Kasten an. Alles bleibt offline auf dem Gerät.'],
+    features: ['Bestand aller offenen Kästen mit Restmenge, Preis und MHD', 'Verlauf mit Suche und Filter nach Note, Zeit und Sorte',
+      'Statistik: Bier, Liter, Gramm Alkohol und Ausgaben, Kalender nach Woche, Monat oder Jahr', 'Barcode-Scan mit Vorschlägen aus Open Food Facts',
+      'Bierstil-Lexikon mit 24 Stilen, Glas, Temperatur und Foodpairing', 'Orte mit Karte: wo trinke ich was?', 'Erfolge, Stil-Bingo und Länder-Bingo',
+      'Optionaler Abgleich über die eigene Nextcloud, Export als JSON oder CSV'],
+    info: { 'Datenquellen': 'Open Food Facts, OpenStreetMap' } },
   { id: 'aufgaben', name: 'Aufgaben', sub: 'Aufgabenliste mit Schnelleingabe, offline und privat', cat: 'Alltag',
-    repo: 'aufgaben', web: PAGES + 'aufgaben/', apk: 'aufgaben.apk', android: '7.0', shots: 2, colors: ['#2f6df0', '#6aa0ff'],
+    repo: 'aufgaben', web: PAGES + 'aufgaben/', apk: 'aufgaben.apk', android: '7.0', shots: 3, colors: ['#2f6df0', '#6aa0ff'],
     text: ['Eine Aufgabenverwaltung, die auf dem Gerät bleibt: kein Konto, kein Tracking. Die App startet mit „Heute“ – Fortschritt des Tages und eine Wochenleiste mit allem, was ansteht. Darunter sind die Aufgaben nach Fälligkeit gruppiert: Überfällig, Heute, Morgen, Nächste 7 Tage.',
       'Mit der Schnelleingabe reicht eine Zeile: „Steuer machen #büro freitag (A)“ legt Name, Tag, Datum und Priorität in einem Rutsch an. Was erst später wichtig wird, wartet unter „Später“ – auch „3 Wochen vor Ostern“, jedes Jahr neu berechnet.'],
     features: ['Ansichten Heute, Aufgaben, Später und Erledigt', 'Schnellaufgaben, Tags, Prioritäten und wiederkehrende Aufgaben',
@@ -319,7 +330,7 @@ function detail(a) {
         ${a.apk ? `<div class="box"><h4>Android-App</h4><ol>
           <li><a href="${apkUrl(a)}" data-apk>${esc(a.apk.replace(/-?\*/, ''))}</a> herunterladen und antippen.</li>
           <li>Beim ersten Mal „Installation aus unbekannten Quellen“ für den Browser erlauben.</li>
-          <li>${a.fdroid ? 'Updates gibt es über F-Droid (siehe unten).' : 'Updates meldet die App selbst.'}</li></ol></div>` : ''}
+          <li>${a.fdroid ? 'Updates gibt es über F-Droid (siehe unten).' : esc(a.update || 'Updates meldet die App selbst.')}</li></ol></div>` : ''}
         ${a.fdroid ? `<div class="box"><h4>F-Droid</h4><p>In F-Droid unter Einstellungen → Paketquellen das Repo
           <a href="${FDROID}" rel="noopener">${esc(FDROID.replace('https://', ''))}</a> hinzufügen. Dann kommen Updates automatisch.</p></div>` : ''}
         ${a.web ? `<div class="box"><h4>Web-App</h4><p>Im Browser <a href="${a.web}" target="_blank" rel="noopener">öffnen</a> und über das Menü
@@ -344,7 +355,10 @@ async function release(a) {
       const res = await fetch(`https://api.github.com/repos/mohnstollen/${a.repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
       if (!res.ok) throw new Error(res.status);
       const d = await res.json(), m = apkMatch(a), asset = (d.assets || []).find(x => m.test(x.name));
-      r = { v: String(d.tag_name || '').replace(/^(app-)?v?/, ''), t: d.published_at, size: asset ? asset.size : 0, url: asset ? asset.browser_download_url : '' };
+      // Tags wie „android-latest“ tragen keine Nummer: dann aus dem Titel, z. B. „Build 4“
+      let v = String(d.tag_name || '').replace(/^(app-)?v?/, '');
+      if (!/\d/.test(v)) v = (String(d.name || '').match(/Build \d+|\d[\d.]*/) || [''])[0];
+      r = { v, t: d.published_at, size: asset ? asset.size : 0, url: asset ? asset.browser_download_url : '' };
       try { sessionStorage.setItem(key, JSON.stringify(r)); } catch { }
     } catch { r = {}; }
   }
