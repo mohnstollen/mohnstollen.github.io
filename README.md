@@ -13,6 +13,10 @@ Link zur Web-App). Die Seite ist eine einzelne `index.html` ohne Build-Schritt u
 
 Version, Datum und Größe einer APK holt die Seite beim Öffnen aus dem neuesten Release des jeweiligen Repos.
 
+## Ring Frei!
+Der Ordner `ringfrei/` ist gebaut, nicht von Hand bearbeiten. Quelle ist `rennspiel/` im Repo
+[zocken](https://github.com/mohnstollen/zocken); dort steht auch, wie man ihn neu baut.
+
 ## Veröffentlichen
 GitHub Pages: Settings → Pages → Source „Deploy from a branch“, Branch `main`, Ordner `/ (root)`.
 Jeder Push auf `main` aktualisiert die Seite.

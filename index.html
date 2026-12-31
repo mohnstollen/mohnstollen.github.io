@@ -153,6 +153,7 @@ footer{color:var(--muted);font-size:.85rem;padding:36px 0 calc(28px + env(safe-a
    web: Adresse der Web-App · apk: Dateiname im neuesten GitHub-Release von "repo"
    („*“ für wechselnde Namen, z. B. timer-*.apk) · android: kleinste Android-Version
    · fdroid: App liegt im eigenen F-Droid-Repo (Updates darüber statt aus der App)
+   · online: läuft nur im Browser mit Internet, nicht installierbar
    · update: eigener Hinweis zu Updates, wenn die App sie nicht selbst meldet.
    ------------------------------------------------------------------ */
 const PAGES = 'https://mohnstollen.github.io/';
@@ -202,6 +203,13 @@ const APPS = [
     features: ['Spielstände werden gespeichert, angefangene Partien gehen weiter', 'Profile für mehrere Spieler, Statistik und Bestenlisten',
       'Rätsel des Tages mit Tagesserie und „Ergebnis teilen“', 'Schachschule: vom Brett bis zu Gabel, Fesselung und Grundmatts',
       'Zum Ausdrucken: Sudoku (auch X- und Killer-Sudoku), Zahlenstraßen und Kreuzworträtsel'] },
+  { id: 'ringfrei', name: 'Ring Frei!', sub: 'Autorennen auf berühmten Strecken, allein oder online mit Freunden', cat: 'Spiele',
+    repo: 'zocken', web: PAGES + 'ringfrei/', online: true, shots: 3, colors: ['#14161a', '#d8232a'],
+    text: ['Autorennen direkt im Browser: sieben Strecken nach echten Kartendaten, darunter Nordschleife, Spa, Le Mans und Monaco, dazu 24 Autos vom Trabant bis zum Formelwagen.',
+      'Für ein gemeinsames Rennen verschickst du einen Link. Dein Browser ist dann der Gastgeber und muss offen bleiben, die Geräte verbinden sich direkt miteinander.'],
+    features: ['Training mit Rekord-Geist, Rennen und Meisterschaft mit Punkten', 'Tag, Abend, Nacht und Regen', 'Strecken-Editor und eigene Sponsoren',
+      'Steuerung mit Tastatur, Gamepad oder Touch', 'Profile und Bestzeiten bleiben im Browser'],
+    info: { 'Strecken': '© OpenStreetMap-Mitwirkende (ODbL)' } },
   { id: 'radpausen', name: 'Radpausen', sub: 'Bäcker, Wasser und Schutzhütten entlang deiner Route', cat: 'Unterwegs',
     repo: 'radpausen', web: PAGES + 'radpausen/', apk: 'radpausen.apk', android: '8.0', shots: 1, colors: ['#1f6f4a', '#3fa372'],
     text: ['GPX-Strecke laden und sehen, was am Weg liegt: Bäcker, Supermärkte, Trinkwasser, Friedhöfe (meist mit Wasserhahn), Schutzhütten, Picknickplätze, Fahrradläden und Reparaturstationen.',
@@ -296,7 +304,7 @@ function detail(a) {
   // Auf Android ist die APK der Hauptknopf, sonst die Web-App
   const apk = a.apk ? `<a class="get ${isAndroid || !a.web ? 'primary' : ''}" href="${apkUrl(a)}" data-apk>${ICON.dl}APK laden</a>` : '';
   const web = a.web ? `<a class="get ${!a.apk || !isAndroid ? 'primary' : ''}" href="${a.web}" target="_blank" rel="noopener">Öffnen</a>` : '';
-  const plat = a.apk ? [`Android ab ${a.android || '7.0'}`, a.web && 'Web-App (PWA)'].filter(Boolean).join(' · ') : 'Web-App (PWA) für Android, iOS und Desktop';
+  const plat = a.apk ? [`Android ab ${a.android || '7.0'}`, a.web && 'Web-App (PWA)'].filter(Boolean).join(' · ') : a.online ? 'Browser auf PC, Tablet und Handy' : 'Web-App (PWA) für Android, iOS und Desktop';
   const info = { 'Plattform': plat, ...(a.fdroid ? { 'F-Droid': FDROID } : {}), 'Preis': 'Kostenlos, ohne Werbung', ...(a.info || {}) };
   view.innerHTML = `
     <a class="back" href="#">${ICON.back}Apps</a>
@@ -310,7 +318,7 @@ function detail(a) {
     </div>
     <div class="facts">
       <div class="fact"><small>Version</small><b id="ver">${a.apk ? '…' : 'Aktuell'}</b><i id="verDate">${a.apk ? '&nbsp;' : 'immer neueste'}</i></div>
-      <div class="fact"><small>Plattform</small><b>${a.apk ? 'Android' : 'Web-App'}</b><i>${a.apk ? (a.web ? '+ Web-App' : 'ab ' + (a.android || '7.0')) : 'installierbar'}</i></div>
+      <div class="fact"><small>Plattform</small><b>${a.apk ? 'Android' : 'Web-App'}</b><i>${a.apk ? (a.web ? '+ Web-App' : 'ab ' + (a.android || '7.0')) : a.online ? 'im Browser' : 'installierbar'}</i></div>
       <div class="fact"><small>Preis</small><b>Kostenlos</b><i>ohne Werbung</i></div>
       <div class="fact"><small>Kategorie</small><b>${esc(a.cat)}</b><i>&nbsp;</i></div>
       ${a.apk ? '<div class="fact"><small>Größe</small><b id="size">…</b><i>APK</i></div>' : ''}
@@ -326,15 +334,15 @@ function detail(a) {
         <ul>${a.features.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       </div>
       <div>
-        <h3 class="sec">Installieren</h3>
+        <h3 class="sec">${a.online ? 'Spielen' : 'Installieren'}</h3>
         ${a.apk ? `<div class="box"><h4>Android-App</h4><ol>
           <li><a href="${apkUrl(a)}" data-apk>${esc(a.apk.replace(/-?\*/, ''))}</a> herunterladen und antippen.</li>
           <li>Beim ersten Mal „Installation aus unbekannten Quellen“ für den Browser erlauben.</li>
           <li>${a.fdroid ? 'Updates gibt es über F-Droid (siehe unten).' : esc(a.update || 'Updates meldet die App selbst.')}</li></ol></div>` : ''}
         ${a.fdroid ? `<div class="box"><h4>F-Droid</h4><p>In F-Droid unter Einstellungen → Paketquellen das Repo
           <a href="${FDROID}" rel="noopener">${esc(FDROID.replace('https://', ''))}</a> hinzufügen. Dann kommen Updates automatisch.</p></div>` : ''}
-        ${a.web ? `<div class="box"><h4>Web-App</h4><p>Im Browser <a href="${a.web}" target="_blank" rel="noopener">öffnen</a> und über das Menü
-          „App installieren“ bzw. „Zum Startbildschirm“ wählen. Läuft danach wie eine App, auch offline.</p></div>` : ''}
+        ${a.web ? `<div class="box"><h4>Web-App</h4><p>Im Browser <a href="${a.web}" target="_blank" rel="noopener">öffnen</a>${a.online ? ' und losspielen, ohne Installation.' : ` und über das Menü
+          „App installieren“ bzw. „Zum Startbildschirm“ wählen. Läuft danach wie eine App, auch offline.`}</p></div>` : ''}
         <h3 class="sec">Informationen</h3>
         <dl class="info">
           ${Object.entries(info).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
